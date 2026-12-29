@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fahri App Center</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --red:#ff1a1a;
+    --red-dim:#8a0000;
+    --bg:#0a0000;
+    --card:#120202;
+  }
+  body {
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:#fff;
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,0,0,.18), transparent 45%),
+      radial-gradient(circle at 80% 90%, rgba(255,0,0,.12), transparent 45%);
+    pointer-events:none;
+    z-index:0;
+    animation:glowPulse 5s ease-in-out infinite alternate;
+  }
+  @keyframes glowPulse {
+    0%   { opacity:.6; }
+    100% { opacity:1; }
+  }
+  .wrap {
+    position:relative;
+    z-index:1;
+    max-width:720px;
+    margin:0 auto;
+    padding:28px 16px 60px;
+  }
+  header {
+    text-align:center;
+    margin-bottom:28px;
+  }
+  header h1 {
+    font-size:1.9rem;
+    font-weight:800;
+    letter-spacing:.5px;
+    background:linear-gradient(90deg,#ff3b3b,#ff1a1a,#ff6b6b);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 0 24px rgba(255,0,0,.45);
+  }
+  header p {
+    margin-top:6px;
+    font-size:.85rem;
+    color:#b56a6a;
+    letter-spacing:2px;
+    text-transform:uppercase;
+  }
+  .grid {
+    display:grid;
+    gap:14px;
+  }
+  .card {
+    background:var(--card);
+    border:1px solid rgba(255,0,0,.28);
+    border-radius:16px;
+    padding:16px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    cursor:pointer;
+    transition:transform .18s, border-color .25s, box-shadow .25s;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::after {
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(120deg,transparent 40%,rgba(255,0,0,.18) 50%,transparent 60%);
+    transform:translateX(-120%);
+    transition:transform .6s;
+  }
+  .card:hover::after { transform:translateX(120%); }
+  .card:active { transform:scale(.975); }
+  .card:hover {
+    border-color:var(--red);
+    box-shadow:0 0 22px rgba(255,0,0,.35), inset 0 0 18px rgba(255,0,0,.08);
+  }
+  .info { min-width:0; }
+  .name {
+    font-weight:700;
+    font-size:1.02rem;
+    color:#fff;
+    text-shadow:0 0 10px rgba(255,0,0,.35);
+  }
+  .tag {
+    font-size:.72rem;
+    color:#c97a7a;
+    margin-top:4px;
+    letter-spacing:.5px;
+  }
+  .badge {
+    flex-shrink:0;
+    width:46px;
+    height:46px;
+    border-radius:12px;
+    background:radial-gradient(circle at 35% 30%, #ff4040, #6b0000);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    font-size:1.1rem;
+    color:#fff;
+    box-shadow:0 0 18px rgba(255,0,0,.55);
+  }
+
+  /* Overlay loading */
+  .overlay {
+    position:fixed;
+    inset:0;
+    background:rgba(5,0,0,.94);
+    backdrop-filter:blur(6px);
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    padding:24px;
+  }
+  .overlay.active { display:flex; }
+  .ring {
+    width:88px;
+    height:88px;
+    border-radius:50%;
+    border:5px solid rgba(255,0,0,.18);
+    border-top-color:var(--red);
+    border-right-color:var(--red);
+    animation:spin 1s linear infinite;
+    box-shadow:0 0 30px rgba(255,0,0,.55), inset 0 0 18px rgba(255,0,0,.25);
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .ov-name {
+    margin-top:22px;
+    font-weight:700;
+    font-size:1.1rem;
+    color:#fff;
+    text-align:center;
+    text-shadow:0 0 14px rgba(255,0,0,.6);
+  }
+  .ov-sub {
+    margin-top:8px;
+    font-size:.78rem;
+    color:#c97a7a;
+    letter-spacing:1px;
+  }
+  .count {
+    margin-top:18px;
+    font-size:1.9rem;
+    font-weight:800;
+    color:var(--red);
+    text-shadow:0 0 20px rgba(255,0,0,.8);
+    font-variant-numeric:tabular-nums;
+  }
+  .bar {
+    margin-top:14px;
+    width:200px;
+    height:5px;
+    border-radius:99px;
+    background:rgba(255,0,0,.15);
+    overflow:hidden;
+  }
+  .bar > i {
+    display:block;
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#8a0000,#ff1a1a,#ff6b6b);
+    box-shadow:0 0 12px rgba(255,0,0,.8);
+    transition:width 1s linear;
+  }
+  footer {
+    text-align:center;
+    margin-top:34px;
+    font-size:.72rem;
+    color:#6e3535;
+    letter-spacing:1.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>FAHRI APP CENTER</h1>
+    <p>RedDarkGlow</p>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>© FAHRI APP CENTER</footer>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="ring"></div>
+  <div class="ov-name" id="ovName">—</div>
+  <div class="ov-sub">MENGUNDUH</div>
+  <div class="count" id="count">10</div>
+  <div class="bar"><i id="bar"></i></div>
+</div>
+
+<script>
+  const ITEMS = [
+    {
+      id: "NebulaTouch",
+      name: "Nebula Touch Premium App",
+      tag: "APK • Premium",
+      url: "https://raw.githubusercontent.com/riixmods-xit/appcenterr/fa91bf3d93c18ae5a14c870907a1227641fa9bf0/Nebula%20Touch_1.3.3.apk",
+      letter: "N"
+    },
+    {
+      id: "FFV7A",
+      name: "FF V7A FLADOL",
+      tag: "XAPK • FLADOL",
+      url: "https://www.mediafire.com/file/q7ci1cds1dbqffs/FFV7A.xapk/file",
+      letter: "F"
+    },
+    {
+      id: "MFWSPACE",
+      name: "MFW SPACE",
+      tag: "APK • BETA 1.0",
+      url: "https://www.mediafire.com/file/tam1vttrrr93t6s/MWF_SPACE_BETA_1.0_.apk/file",
+      letter: "M"
+    },
+    {
+      id: "HYPERXSPACE",
+      name: "HYPERX SPACE",
+      tag: "APK • SPACE",
+      url: "https://www.mediafire.com/file/uqje45qu4zg4c3z/HyperX+Space.apk/file",
+      letter: "H"
+    },
+    {
+      id: "ROOMWANGIML",
+      name: "ROOM WANGI ML PREMIUM CRACK",
+      tag: "APK • ML VIP",
+      url: "https://www.mediafire.com/file/x730m3ttug6bo11/RW+ML+VIP+800RB+CRACK_sign.apk/file",
+      letter: "R"
+    }
+  ];
+
+  const grid    = document.getElementById('grid');
+  const overlay = document.getElementById('overlay');
+  const ovName  = document.getElementById('ovName');
+  const countEl = document.getElementById('count');
+  const barEl   = document.getElementById('bar');
+
+  // Render kartu
+  ITEMS.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = item.id;
+    card.innerHTML = `
+      <div class="info">
+        <div class="name">${item.name}</div>
+        <div class="tag">${item.tag}</div>
+      </div>
+      <div class="badge">${item.letter}</div>
+    `;
+    card.addEventListener('click', () => {
+      location.hash = item.id;
+    });
+    grid.appendChild(card);
+  });
+
+  let timer = null;
+
+  function startDownload(item) {
+    ovName.textContent = item.name;
+    countEl.textContent = '10';
+    barEl.style.width = '0%';
+    overlay.classList.add('active');
+
+    let sec = 10;
+    // bar langsung mulai
+    requestAnimationFrame(() => { barEl.style.width = '0%'; });
+
+    clearInterval(timer);
+    timer = setInterval(() => {
+      sec--;
+      countEl.textContent = sec;
+      barEl.style.width = ((10 - sec) / 10 * 100) + '%';
+      if (sec <= 0) {
+        clearInterval(timer);
+        overlay.classList.remove('active');
+        // buka tautan di web ini (tab yang sama)
+        window.location.href = item.url;
+      }
+    }, 1000);
+  }
+
+  function handleHash() {
+    const id = location.hash.replace('#', '');
+    if (!id) return;
+    const item = ITEMS.find(i => i.id === id);
+    if (!item) return;
+    // Cegah overlay dobel
+    if (overlay.classList.contains('active')) return;
+    startDownload(item);
+  }
+
+  window.addEventListener('hashchange', handleHash);
+  window.addEventListener('load', handleHash);
+</script>
+</body>
+</html>
